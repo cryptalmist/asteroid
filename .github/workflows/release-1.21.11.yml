@@ -53,6 +53,10 @@ jobs:
             Includes the Lithium 0.21.3+ collision crash fix:
             `java.lang.VerifyError` in `ChunkAwareBlockCollisionSweeper`.
 
+            Cheat limiter removed: cheat-flagged modules (Block ESP, Xray,
+            Tracers, Nametags, Camera Tweaks, Freecam) can be enabled anywhere,
+            not just in singleplayer/OP worlds.
+
             Built from commit `${{ github.sha }}` by GitHub Actions.
           files: release/asteroid-0.3.4-1.21.11.jar
           make_latest: true
