@@ -57,6 +57,10 @@ jobs:
             Tracers, Nametags, Camera Tweaks, Freecam) can be enabled anywhere,
             not just in singleplayer/OP worlds.
 
+            Module on/off state now persists across restarts, including
+            cheat-flagged modules. Previously they were saved but could not be
+            restored at startup because configs load before a player exists.
+
             Built from commit `${{ github.sha }}` by GitHub Actions.
           files: release/asteroid-0.3.4-1.21.11.jar
           make_latest: true

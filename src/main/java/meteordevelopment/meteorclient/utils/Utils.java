@@ -650,10 +650,12 @@ public class Utils {
     // Perms
 
     public static boolean cheatsAllowed() {
+        // Check the bypass first: configs are loaded in the main menu, before a player exists.
+        // Otherwise cheat modules can never restore their saved on/off state at startup.
+        if (MeteorClient.BYPASS_CHEATS) return true;
         if (mc.player == null) { return false; }
         return
-            MeteorClient.BYPASS_CHEATS
-            || mc.player.getPermissions().hasPermission(DefaultPermissions.GAMEMASTERS)
+            mc.player.getPermissions().hasPermission(DefaultPermissions.GAMEMASTERS)
             || mc.isInSingleplayer();
     }
 }
