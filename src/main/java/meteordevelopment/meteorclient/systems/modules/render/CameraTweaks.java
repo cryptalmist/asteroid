@@ -61,7 +61,7 @@ public class CameraTweaks extends Module {
 
     private final Setting<Integer> fadeOpacity = sgTransparency.add(new IntSetting.Builder()
         .name("fade-opacity")
-        .description("How opaque the player model is when the camera is at zero distance.")
+        .description("How opaque the player model is while the camera is inside the fade range.")
         .defaultValue(30)
         .min(0)
         .max(100)
@@ -141,9 +141,13 @@ public class CameraTweaks extends Module {
         double squaredDistance = state.squaredDistanceToCamera;
         if (squaredDistance >= range * range) return 255;
 
-        // Fade linearly from fully opaque at the edge of the range to the configured opacity at zero distance.
-        double progress = 1 - Math.sqrt(squaredDistance) / range;
+        double distance = Math.sqrt(squaredDistance);
         int targetAlpha = (int) Math.round(fadeOpacity.get() * 255.0 / 100.0);
+
+        // Use the full configured opacity inside the range, with a short fade at the edge so it doesn't pop.
+        double fadeBand = Math.min(0.5, range);
+        double fadeStart = range - fadeBand;
+        double progress = distance <= fadeStart ? 1 : (range - distance) / fadeBand;
 
         return (int) Math.round(255 + (targetAlpha - 255) * progress);
     }
