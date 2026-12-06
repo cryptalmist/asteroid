@@ -16,6 +16,7 @@
     "ArmorFeatureRendererMixin",
     "BannerBlockEntityRendererMixin",
     "BeaconBlockEntityRendererMixin",
+    "BatchingRenderCommandQueueMixin",
     "BiomeColorsMixin",
     "BlockCollisionSpliteratorMixin",
     "BlockColorsMixin",

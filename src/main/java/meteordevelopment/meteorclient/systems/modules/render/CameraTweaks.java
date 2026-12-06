@@ -5,7 +5,6 @@
 
 package meteordevelopment.meteorclient.systems.modules.render;
 
-import meteordevelopment.meteorclient.events.game.ChangePerspectiveEvent;
 import meteordevelopment.meteorclient.events.meteor.MouseScrollEvent;
 import meteordevelopment.meteorclient.settings.*;
 import meteordevelopment.meteorclient.systems.modules.Categories;
@@ -111,11 +110,6 @@ public class CameraTweaks extends Module {
 
     @Override
     public void onActivate() {
-        distance = cameraDistance.get();
-    }
-
-    @EventHandler
-    private void onPerspectiveChanged(ChangePerspectiveEvent event) {
         distance = cameraDistance.get();
     }
 

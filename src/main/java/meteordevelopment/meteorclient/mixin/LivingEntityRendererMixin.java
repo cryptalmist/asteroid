@@ -55,7 +55,7 @@ public abstract class LivingEntityRendererMixin<T extends LivingEntity, S extend
         if (cameraTweaks.getPlayerAlpha(state) >= 255) return original;
 
         Identifier texture = getTexture(state);
-        return texture == null ? original : RenderLayers.entityTranslucent(texture);
+        return texture == null ? original : RenderLayers.itemEntityTranslucentCull(texture);
     }
 
     @ModifyReturnValue(method = "getMixColor", at = @At("RETURN"))
