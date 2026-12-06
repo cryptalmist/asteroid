@@ -6,21 +6,31 @@
 package meteordevelopment.meteorclient.mixin;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
+import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import meteordevelopment.meteorclient.systems.modules.Modules;
+import meteordevelopment.meteorclient.systems.modules.render.CameraTweaks;
 import meteordevelopment.meteorclient.systems.modules.render.Freecam;
+import net.minecraft.client.render.RenderLayer;
+import net.minecraft.client.render.RenderLayers;
 import net.minecraft.client.render.entity.LivingEntityRenderer;
 import net.minecraft.client.render.entity.model.EntityModel;
 import net.minecraft.client.render.entity.state.LivingEntityRenderState;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.scoreboard.Team;
+import net.minecraft.util.Identifier;
+import net.minecraft.util.math.ColorHelper;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 
 import static meteordevelopment.meteorclient.MeteorClient.mc;
 
 @Mixin(LivingEntityRenderer.class)
 public abstract class LivingEntityRendererMixin<T extends LivingEntity, S extends LivingEntityRenderState, M extends EntityModel<? super S>> {
+    @Shadow
+    public abstract Identifier getTexture(S state);
+
     // Freecam
 
     @ModifyExpressionValue(method = "hasLabel(Lnet/minecraft/entity/LivingEntity;D)Z", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/MinecraftClient;getCameraEntity()Lnet/minecraft/entity/Entity;"))
@@ -33,5 +43,24 @@ public abstract class LivingEntityRendererMixin<T extends LivingEntity, S extend
     @ModifyExpressionValue(method = "hasLabel(Lnet/minecraft/entity/LivingEntity;D)Z", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/network/ClientPlayerEntity;getScoreboardTeam()Lnet/minecraft/scoreboard/Team;"))
     private Team hasLabelClientPlayerEntityGetScoreboardTeamProxy(Team team) {
         return (mc.player == null) ? null : team;
+    }
+
+    // Player transparency
+
+    @ModifyReturnValue(method = "getRenderLayer", at = @At("RETURN"))
+    private RenderLayer meteor$fadePlayerRenderLayer(RenderLayer original, S state) {
+        if (original == null) return null;
+
+        CameraTweaks cameraTweaks = Modules.get().get(CameraTweaks.class);
+        if (cameraTweaks.getPlayerAlpha(state) >= 255) return original;
+
+        Identifier texture = getTexture(state);
+        return texture == null ? original : RenderLayers.entityTranslucent(texture);
+    }
+
+    @ModifyReturnValue(method = "getMixColor", at = @At("RETURN"))
+    private int meteor$fadePlayerColor(int original, S state) {
+        int alpha = Modules.get().get(CameraTweaks.class).getPlayerAlpha(state);
+        return alpha >= 255 ? original : ColorHelper.withAlpha(alpha, original);
     }
 }

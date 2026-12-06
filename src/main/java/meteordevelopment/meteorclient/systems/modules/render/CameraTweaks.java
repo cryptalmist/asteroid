@@ -13,10 +13,13 @@ import meteordevelopment.meteorclient.systems.modules.Module;
 import meteordevelopment.meteorclient.utils.misc.Keybind;
 import meteordevelopment.orbit.EventHandler;
 import net.minecraft.client.option.Perspective;
+import net.minecraft.client.render.entity.state.LivingEntityRenderState;
+import net.minecraft.client.render.entity.state.PlayerEntityRenderState;
 import org.lwjgl.glfw.GLFW;
 
 public class CameraTweaks extends Module {
     private final SettingGroup sgGeneral = settings.getDefaultGroup();
+    private final SettingGroup sgTransparency = settings.createGroup("Player Transparency");
     private final SettingGroup sgScrolling = settings.createGroup("Scrolling");
 
     // General
@@ -34,6 +37,36 @@ public class CameraTweaks extends Module {
         .defaultValue(4)
         .min(0)
         .onChanged(value -> distance = value)
+        .build()
+    );
+
+    // Player Transparency
+
+    private final Setting<Boolean> fadePlayer = sgTransparency.add(new BoolSetting.Builder()
+        .name("fade-player")
+        .description("Fades out your player model when the camera gets close.")
+        .defaultValue(false)
+        .build()
+    );
+
+    private final Setting<Double> fadeRange = sgTransparency.add(new DoubleSetting.Builder()
+        .name("fade-range")
+        .description("The distance at which the player model starts fading.")
+        .defaultValue(2)
+        .min(0)
+        .sliderRange(0, 10)
+        .visible(fadePlayer::get)
+        .build()
+    );
+
+    private final Setting<Integer> fadeOpacity = sgTransparency.add(new IntSetting.Builder()
+        .name("fade-opacity")
+        .description("How opaque the player model is when the camera is at zero distance.")
+        .defaultValue(30)
+        .min(0)
+        .max(100)
+        .sliderRange(0, 100)
+        .visible(fadePlayer::get)
         .build()
     );
 
@@ -92,5 +125,26 @@ public class CameraTweaks extends Module {
 
     public boolean clip() {
         return isActive() && clip.get();
+    }
+
+    /**
+     * Returns the alpha (0-255) that the local player's model should be rendered with.
+     * 255 means fully opaque.
+     */
+    public int getPlayerAlpha(LivingEntityRenderState state) {
+        if (!isActive() || !fadePlayer.get() || mc.player == null) return 255;
+        if (!(state instanceof PlayerEntityRenderState playerState) || playerState.id != mc.player.getId()) return 255;
+
+        double range = fadeRange.get();
+        if (range <= 0) return 255;
+
+        double squaredDistance = state.squaredDistanceToCamera;
+        if (squaredDistance >= range * range) return 255;
+
+        // Fade linearly from fully opaque at the edge of the range to the configured opacity at zero distance.
+        double progress = 1 - Math.sqrt(squaredDistance) / range;
+        int targetAlpha = (int) Math.round(fadeOpacity.get() * 255.0 / 100.0);
+
+        return (int) Math.round(255 + (targetAlpha - 255) * progress);
     }
 }

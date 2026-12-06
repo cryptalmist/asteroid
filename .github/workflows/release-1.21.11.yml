@@ -40,15 +40,20 @@ jobs:
           jar="$(find build/libs -maxdepth 1 -name 'asteroid-*.jar' ! -name '*-sources.jar' ! -name '*-javadoc.jar' | head -n 1)"
           test -n "$jar"
           echo "Using $jar"
-          cp "$jar" release/asteroid-0.3.4-1.21.11.jar
+          cp "$jar" release/asteroid-1.21.11.jar
+
+      - name: Remove old versioned asset
+        run: gh release delete-asset latest asteroid-0.3.4-1.21.11.jar --yes || true
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Create or update release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: latest
-          name: "Asteroid 0.3.4 for 1.21.11 (latest)"
+          name: "Asteroid for 1.21.11 (latest)"
           body: |
-            Automated 1.21.11 build of Asteroid 0.3.4.
+            Automated 1.21.11 build of Asteroid.
 
             Includes the Lithium 0.21.3+ collision crash fix:
             `java.lang.VerifyError` in `ChunkAwareBlockCollisionSweeper`.
@@ -60,6 +65,9 @@ jobs:
             Module on/off state persists across restarts, including modules
             that were previously treated as cheats.
 
+            Camera Tweaks now has a Player Transparency group that fades out
+            your player model when the camera gets close.
+
             Built from commit `${{ github.sha }}` by GitHub Actions.
-          files: release/asteroid-0.3.4-1.21.11.jar
+          files: release/asteroid-1.21.11.jar
           make_latest: true
