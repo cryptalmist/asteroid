@@ -40,6 +40,13 @@ public class CameraTweaks extends Module {
         .build()
     );
 
+    private final Setting<Boolean> disableFrontPerspective = sgGeneral.add(new BoolSetting.Builder()
+        .name("disable-front-perspective")
+        .description("Skips the front third-person view when cycling perspectives with F5.")
+        .defaultValue(false)
+        .build()
+    );
+
     // Player Transparency
 
     private final Setting<Boolean> fadePlayer = sgTransparency.add(new BoolSetting.Builder()
@@ -51,8 +58,8 @@ public class CameraTweaks extends Module {
 
     private final Setting<Double> fadeRange = sgTransparency.add(new DoubleSetting.Builder()
         .name("fade-range")
-        .description("The distance at which the player model starts fading.")
-        .defaultValue(2)
+        .description("The distance at which the player model starts fading. Keep this above your camera distance.")
+        .defaultValue(5)
         .min(0)
         .sliderRange(0, 10)
         .visible(fadePlayer::get)
@@ -125,6 +132,10 @@ public class CameraTweaks extends Module {
 
     public boolean clip() {
         return isActive() && clip.get();
+    }
+
+    public boolean shouldDisableFrontPerspective() {
+        return isActive() && disableFrontPerspective.get();
     }
 
     /**

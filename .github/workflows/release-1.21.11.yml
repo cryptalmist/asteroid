@@ -70,7 +70,11 @@ jobs:
             that were previously treated as cheats.
 
             Camera Tweaks now has a Player Transparency group that fades out
-            your player model when the camera gets close.
+            your player model when the camera gets close. Set `fade-range`
+            above your camera distance so the fade can trigger.
+
+            Camera Tweaks can also disable the front F5 perspective with the
+            `disable-front-perspective` setting.
 
             Built from commit `${{ github.sha }}` by GitHub Actions.
           files: release/asteroid-1.21.11-${{ github.run_number }}.jar

@@ -125,6 +125,7 @@
     "MultiplayerScreenMixin",
     "MutableTextMixin",
     "ParticleManagerMixin",
+    "PerspectiveMixin",
     "PlayerEntityAccessor",
     "PlayerEntityMixin",
     "PlayerInteractEntityC2SPacketMixin",
