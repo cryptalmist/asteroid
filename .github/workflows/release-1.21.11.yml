@@ -40,10 +40,12 @@ jobs:
           jar="$(find build/libs -maxdepth 1 -name 'asteroid-*.jar' ! -name '*-sources.jar' ! -name '*-javadoc.jar' | head -n 1)"
           test -n "$jar"
           echo "Using $jar"
-          cp "$jar" release/asteroid-1.21.11.jar
+          cp "$jar" "release/asteroid-1.21.11-${{ github.run_number }}.jar"
 
-      - name: Remove old versioned asset
-        run: gh release delete-asset latest asteroid-0.3.4-1.21.11.jar --yes || true
+      - name: Remove legacy unnumbered asset
+        run: |
+          gh release delete-asset latest asteroid-0.3.4-1.21.11.jar --yes || true
+          gh release delete-asset latest asteroid-1.21.11.jar --yes || true
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
@@ -54,6 +56,8 @@ jobs:
           name: "Asteroid for 1.21.11 (latest)"
           body: |
             Automated 1.21.11 build of Asteroid.
+
+            Build number: `${{ github.run_number }}`
 
             Includes the Lithium 0.21.3+ collision crash fix:
             `java.lang.VerifyError` in `ChunkAwareBlockCollisionSweeper`.
@@ -69,5 +73,5 @@ jobs:
             your player model when the camera gets close.
 
             Built from commit `${{ github.sha }}` by GitHub Actions.
-          files: release/asteroid-1.21.11.jar
+          files: release/asteroid-1.21.11-${{ github.run_number }}.jar
           make_latest: true
