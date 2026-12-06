@@ -74,8 +74,9 @@ jobs:
             above your camera distance so the fade can trigger.
 
             The fade now also survives mods that override the entity tint
-            color (such as Wynntils), and Camera Tweaks no longer resets the
-            camera distance when you switch perspective.
+            color (such as Wynntils), applies to armor and entity feature
+            layers, and Camera Tweaks no longer resets the camera distance
+            when you switch perspective.
 
             Camera Tweaks can also disable the front F5 perspective with the
             `disable-front-perspective` setting.
