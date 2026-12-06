@@ -65,7 +65,6 @@ public abstract class EntityMixin {
     @ModifyReturnValue(method = "isInvisibleTo(Lnet/minecraft/entity/player/PlayerEntity;)Z", at = @At("RETURN"))
     private boolean isInvisibleToCanceller(boolean original) {
         if (!Utils.canUpdate()) return original;
-        if (!Utils.cheatsAllowed()) return original;
         if (Modules.get().get(NoRender.class).noInvisibility()) return false;
         return original;
     }

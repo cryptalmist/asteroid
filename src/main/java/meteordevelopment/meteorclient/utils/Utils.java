@@ -35,7 +35,6 @@ import net.minecraft.client.gui.screen.multiplayer.MultiplayerScreen;
 import net.minecraft.client.gui.screen.world.SelectWorldScreen;
 import net.minecraft.client.render.ProjectionMatrix2;
 import net.minecraft.client.resource.ResourceReloadLogger;
-import net.minecraft.command.DefaultPermissions;
 import net.minecraft.component.ComponentMap;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.component.type.ItemEnchantmentsComponent;
@@ -647,15 +646,4 @@ public class Utils {
         return (character >= 'a' && character <= 'z') || (character >= 'A' && character <= 'Z') || (character >= '0' && character <= '9') || character == '.' || character == '-' || character == ':';
     }
 
-    // Perms
-
-    public static boolean cheatsAllowed() {
-        // Check the bypass first: configs are loaded in the main menu, before a player exists.
-        // Otherwise cheat modules can never restore their saved on/off state at startup.
-        if (MeteorClient.BYPASS_CHEATS) return true;
-        if (mc.player == null) { return false; }
-        return
-            mc.player.getPermissions().hasPermission(DefaultPermissions.GAMEMASTERS)
-            || mc.isInSingleplayer();
-    }
 }

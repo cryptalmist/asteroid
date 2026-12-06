@@ -41,7 +41,6 @@ public abstract class Module implements ISerializable<Module>, Comparable<Module
 
     private boolean active;
     public boolean disabled;
-    public boolean isCheat;
     public boolean oneShot = false;
 
     public boolean serialize = true;
@@ -187,9 +186,7 @@ public abstract class Module implements ISerializable<Module>, Comparable<Module
     }
 
     public boolean isEnabled() {
-        if (disabled) { return false; }
-        if (!isCheat) { return true; }
-        return Utils.cheatsAllowed();
+        return !disabled;
     }
 
     public String getInfoString() {
@@ -197,10 +194,6 @@ public abstract class Module implements ISerializable<Module>, Comparable<Module
     }
 
     public String getDescription() {
-        if (this.isCheat && !MeteorClient.BYPASS_CHEATS) {
-            return "(Cheat) " + this.description;
-        }
-
         return this.description;
     }
 

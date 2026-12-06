@@ -409,11 +409,6 @@ public class Modules extends System<Modules> {
         add(module);
     }
 
-    public void addCheat(Module module) {
-        module.isCheat = true;
-        add(module);
-    }
-
     private void initPlayer() {
         add(new AutoReplenish());
         add(new AutoRespawn());
@@ -430,14 +425,14 @@ public class Modules extends System<Modules> {
     private void initRender() {
         add(new BetterTab());
         add(new BetterTooltips());
-        addCheat(new BlockESP());
+        add(new BlockESP());
         add(new BlockSelection());
         add(new BossStack());
         add(new Breadcrumbs());
         add(new BreakIndicators());
-        addCheat(new CameraTweaks());
+        add(new CameraTweaks());
         add(new EntityOwner());
-        addCheat(new Freecam());
+        add(new Freecam());
         add(new FreeLook());
         add(new Fullbright());
         add(new HandView());
@@ -445,13 +440,13 @@ public class Modules extends System<Modules> {
         add(new ItemPhysics());
         add(new LightOverlay());
         add(new Marker());
-        addCheat(new Nametags());
+        add(new Nametags());
         add(new NoRender());
-        addCheat(new Tracers());
+        add(new Tracers());
         add(new Trail());
         add(new UnfocusedCPU());
         add(new WaypointsModule());
-        addCheat(new Xray());
+        add(new Xray());
         add(new Zoom());
         add(new Blur());
     }
@@ -478,24 +473,20 @@ public class Modules extends System<Modules> {
         } catch (IOException exception) {
             return;
         }
-        lines.forEach(line -> {
-            if (line.trim().startsWith("#")) {
+        lines.forEach(rawLine -> {
+            String line = rawLine.trim();
+            if (line.isEmpty() || line.startsWith("#")) {
                 return;
             }
 
-            boolean isCheat = false;
-            String name = line;
+            // A trailing '*' used to mark a module as a cheat module. Cheat gating
+            // no longer exists, so these entries are ignored instead of disabling.
             if (line.endsWith("*")) {
-                isCheat = true;
-                name = line.substring(0, line.length() - 2);
-            }
-            Module module = get(name);
-            if (module == null) {
                 return;
             }
-            if (isCheat) {
-                module.isCheat = true;
-            } else {
+
+            Module module = get(line);
+            if (module != null) {
                 module.disabled = true;
             }
         });

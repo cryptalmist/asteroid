@@ -61,10 +61,6 @@ public class MeteorClient implements ClientModInitializer {
     public static final File FOLDER = FabricLoader.getInstance().getGameDir().resolve(CONFIG_DIR).toFile();
     public static final Logger LOG;
 
-    // Asteroid normally restricts cheat-flagged modules to singleplayer/OP.
-    // This build disables that restriction so modules like Block ESP work anywhere.
-    public static boolean BYPASS_CHEATS = true;
-
     static {
         MOD_META = FabricLoader.getInstance().getModContainer(MOD_ID).orElseThrow().getMetadata();
 
