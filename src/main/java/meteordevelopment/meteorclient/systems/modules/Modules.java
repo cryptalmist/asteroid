@@ -432,6 +432,7 @@ public class Modules extends System<Modules> {
         add(new BreakIndicators());
         add(new CameraTweaks());
         add(new EntityOwner());
+        add(new FastItems());
         add(new Freecam());
         add(new FreeLook());
         add(new Fullbright());

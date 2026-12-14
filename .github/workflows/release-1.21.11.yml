@@ -81,6 +81,9 @@ jobs:
             Camera Tweaks can also disable the front F5 perspective with the
             `disable-front-perspective` setting.
 
+            New Fast Items module: dropped items always face the camera
+            instead of spinning, inspired by the Fast Items mod.
+
             Built from commit `${{ github.sha }}` by GitHub Actions.
           files: release/asteroid-1.21.11-${{ github.run_number }}.jar
           make_latest: true

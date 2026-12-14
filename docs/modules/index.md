@@ -63,6 +63,8 @@ Modules have been split in to separate categories, in order to make them easier 
 
 [Entity Owner](entity-owner.md)
 
+[Fast Items](fast-items.md)
+
 [Free Look](free-look.md)
 
 [Freecam](freecam.md)
