@@ -44,6 +44,6 @@ public class FastItems extends Module {
 
     private boolean isFlat(ItemEntityRenderState state) {
         Box box = state.itemRenderState.getModelBoundingBox();
-        return Math.min(box.getXLength(), Math.min(box.getYLength(), box.getZLength())) < FLAT_THRESHOLD;
+        return Math.min(box.getLengthX(), Math.min(box.getLengthY(), box.getLengthZ())) < FLAT_THRESHOLD;
     }
 }
