@@ -85,6 +85,8 @@ Modules have been split in to separate categories, in order to make them easier 
 
 [No Render](no-render.md)
 
+[Text Display ESP](text-display-esp.md)
+
 [Tracers](tracers.md)
 
 [Trail](trail.md)

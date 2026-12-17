@@ -160,6 +160,7 @@
     "StatusEffectInstanceAccessor",
     "StringHelperMixin",
     "TextHandlerAccessor",
+    "TextDisplayEntityRendererMixin",
     "TextMixin",
     "TextRendererMixin",
     "TextVisitFactoryMixin",

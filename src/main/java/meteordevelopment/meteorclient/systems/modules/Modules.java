@@ -443,6 +443,7 @@ public class Modules extends System<Modules> {
         add(new Marker());
         add(new Nametags());
         add(new NoRender());
+        add(new TextDisplayESP());
         add(new Tracers());
         add(new Trail());
         add(new UnfocusedCPU());
