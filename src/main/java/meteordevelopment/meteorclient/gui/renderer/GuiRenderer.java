@@ -7,18 +7,22 @@ package meteordevelopment.meteorclient.gui.renderer;
 
 import it.unimi.dsi.fastutil.Stack;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
+import com.mojang.blaze3d.systems.RenderSystem;
 import meteordevelopment.meteorclient.MeteorClient;
 import meteordevelopment.meteorclient.gui.GuiTheme;
 import meteordevelopment.meteorclient.gui.renderer.operations.TextOperation;
 import meteordevelopment.meteorclient.gui.renderer.packer.GuiTexture;
 import meteordevelopment.meteorclient.gui.renderer.packer.TexturePacker;
+import meteordevelopment.meteorclient.gui.renderer.packer.TextureRegion;
 import meteordevelopment.meteorclient.gui.widgets.WWidget;
+import meteordevelopment.meteorclient.mixininterface.IGpuDevice;
 import meteordevelopment.meteorclient.renderer.Renderer2D;
 import meteordevelopment.meteorclient.renderer.Texture;
 import meteordevelopment.meteorclient.utils.PostInit;
 import meteordevelopment.meteorclient.utils.misc.Pool;
 import meteordevelopment.meteorclient.utils.render.RenderUtils;
 import meteordevelopment.meteorclient.utils.render.color.Color;
+import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.Identifier;
@@ -32,9 +36,14 @@ import static meteordevelopment.meteorclient.utils.Utils.getWindowWidth;
 
 public class GuiRenderer {
     private static final Color WHITE = new Color(255, 255, 255);
+    private static final Identifier ATLAS_ID = MeteorClient.identifier("gui_atlas");
 
     private static final TexturePacker TEXTURE_PACKER = new TexturePacker();
     private static Texture TEXTURE;
+
+    // When the GPU backend is not the vanilla GL backend (for example Polydium's Vulkan backend),
+    // Meteor's custom render pipelines do not draw, so the GUI falls back to vanilla rendering.
+    private boolean vanillaFallback;
 
     public static GuiTexture CIRCLE;
     public static GuiTexture TRIANGLE;
@@ -85,6 +94,7 @@ public class GuiRenderer {
 
     public void begin(DrawContext drawContext) {
         this.drawContext = drawContext;
+        this.vanillaFallback = !(RenderSystem.getDevice() instanceof IGpuDevice);
         this.drawContext.createNewRootLayer();
 
         var matrices = drawContext.getMatrices();
@@ -223,6 +233,11 @@ public class GuiRenderer {
     }
 
     public void quad(double x, double y, double width, double height, Color cTopLeft, Color cTopRight, Color cBottomRight, Color cBottomLeft) {
+        if (vanillaFallback) {
+            fallbackQuad(x, y, width, height, cTopLeft, cTopRight, cBottomRight, cBottomLeft);
+            return;
+        }
+
         r.quad(x, y, width, height, cTopLeft, cTopRight, cBottomRight, cBottomLeft);
     }
 
@@ -239,6 +254,11 @@ public class GuiRenderer {
     }
 
     public void quad(double x, double y, double width, double height, GuiTexture texture, Color color) {
+        if (vanillaFallback) {
+            fallbackTexture(x, y, width, height, texture.get(width, height), color);
+            return;
+        }
+
         rTex.texQuad(x, y, width, height, texture.get(width, height), color);
     }
 
@@ -274,6 +294,64 @@ public class GuiRenderer {
 
     public void absolutePost(Runnable task) {
         postTasks.add(task);
+    }
+
+    private void fallbackQuad(double x, double y, double width, double height, Color cTopLeft, Color cTopRight, Color cBottomRight, Color cBottomLeft) {
+        int x1 = (int) Math.round(x);
+        int y1 = (int) Math.round(y);
+        int x2 = (int) Math.round(x + width);
+        int y2 = (int) Math.round(y + height);
+
+        if (x2 <= x1 || y2 <= y1) return;
+
+        int top = Color.fromRGBA(
+            (cTopLeft.r + cTopRight.r) / 2,
+            (cTopLeft.g + cTopRight.g) / 2,
+            (cTopLeft.b + cTopRight.b) / 2,
+            (cTopLeft.a + cTopRight.a) / 2
+        );
+        int bottom = Color.fromRGBA(
+            (cBottomLeft.r + cBottomRight.r) / 2,
+            (cBottomLeft.g + cBottomRight.g) / 2,
+            (cBottomLeft.b + cBottomRight.b) / 2,
+            (cBottomLeft.a + cBottomRight.a) / 2
+        );
+
+        if (top == bottom) drawContext.fill(x1, y1, x2, y2, top);
+        else drawContext.fillGradient(x1, y1, x2, y2, top, bottom);
+    }
+
+    private void fallbackTexture(double x, double y, double width, double height, TextureRegion region, Color color) {
+        if (region == null || width <= 0 || height <= 0) return;
+
+        double texWidth = TEXTURE.getWidth();
+        double texHeight = TEXTURE.getHeight();
+
+        double regionWidth = (region.x2 - region.x1) * texWidth;
+        double regionHeight = (region.y2 - region.y1) * texHeight;
+
+        if (regionWidth <= 0 || regionHeight <= 0) return;
+
+        if (mc.getTextureManager().getTexture(ATLAS_ID) != TEXTURE) {
+            mc.getTextureManager().registerTexture(ATLAS_ID, TEXTURE);
+        }
+
+        var matrices = drawContext.getMatrices();
+        matrices.pushMatrix();
+        matrices.translate((float) x, (float) y);
+        matrices.scale((float) (width / regionWidth), (float) (height / regionHeight));
+
+        drawContext.drawTexture(
+            RenderPipelines.GUI_TEXTURED,
+            ATLAS_ID,
+            0, 0,
+            (float) (region.x1 * texWidth), (float) (region.y1 * texHeight),
+            (int) regionWidth, (int) regionHeight,
+            (int) texWidth, (int) texHeight,
+            color.getPacked()
+        );
+
+        matrices.popMatrix();
     }
 
     private <T extends GuiRenderOperation<T>> T getOp(Pool<T> pool, double x, double y, Color color) {

@@ -85,7 +85,9 @@ jobs:
             instead of spinning, inspired by the Fast Items mod.
 
             Fixed a crash when opening the Asteroid GUI with a non-GL
-            rendering backend, such as Polydium's Vulkan renderer.
+            rendering backend, such as Polydium's Vulkan renderer, and the
+            GUI now falls back to vanilla drawing on those backends so it
+            renders correctly instead of only showing text.
 
             Built from commit `${{ github.sha }}` by GitHub Actions.
           files: release/asteroid-1.21.11-${{ github.run_number }}.jar
