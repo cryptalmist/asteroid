@@ -18,6 +18,8 @@ import meteordevelopment.meteorclient.gui.widgets.WWidget;
 import meteordevelopment.meteorclient.mixininterface.IGpuDevice;
 import meteordevelopment.meteorclient.renderer.Renderer2D;
 import meteordevelopment.meteorclient.renderer.Texture;
+import meteordevelopment.meteorclient.renderer.text.DrawContextTextRenderer;
+import meteordevelopment.meteorclient.renderer.text.TextRenderer;
 import meteordevelopment.meteorclient.utils.PostInit;
 import meteordevelopment.meteorclient.utils.misc.Pool;
 import meteordevelopment.meteorclient.utils.render.RenderUtils;
@@ -132,19 +134,22 @@ public class GuiRenderer {
         r.render();
         rTex.render("u_Texture", TEXTURE.getGlTextureView(), TEXTURE.getSampler());
 
+        TextRenderer textRenderer = vanillaFallback ? DrawContextTextRenderer.INSTANCE : theme.textRenderer();
+        if (vanillaFallback) DrawContextTextRenderer.INSTANCE.setDrawContext(drawContext);
+
         // Normal text
-        theme.textRenderer().begin(theme.scale(1));
+        textRenderer.begin(theme.scale(1));
         for (TextOperation text : texts) {
             if (!text.title) text.run(textPool);
         }
-        theme.textRenderer().end();
+        textRenderer.end();
 
         // Title text
-        theme.textRenderer().begin(theme.scale(theme.titleScale()));
+        textRenderer.begin(theme.scale(theme.titleScale()));
         for (TextOperation text : texts) {
             if (text.title) text.run(textPool);
         }
-        theme.textRenderer().end();
+        textRenderer.end();
 
         texts.clear();
 
@@ -226,6 +231,7 @@ public class GuiRenderer {
         rTex.setAlpha(a);
 
         theme.textRenderer().setAlpha(a);
+        DrawContextTextRenderer.INSTANCE.setAlpha(a);
     }
 
     public void tooltip(String text) {
@@ -271,7 +277,8 @@ public class GuiRenderer {
     }
 
     public void text(String text, double x, double y, Color color, boolean title) {
-        texts.add(getOp(textPool, x, y, color).set(text, theme.textRenderer(), title));
+        TextRenderer textRenderer = vanillaFallback ? DrawContextTextRenderer.INSTANCE : theme.textRenderer();
+        texts.add(getOp(textPool, x, y, color).set(text, textRenderer, title));
     }
 
     public void texture(double x, double y, double width, double height, double rotation, Texture texture) {
