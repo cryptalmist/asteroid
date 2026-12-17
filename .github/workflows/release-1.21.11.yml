@@ -84,6 +84,9 @@ jobs:
             New Fast Items module: dropped items always face the camera
             instead of spinning, inspired by the Fast Items mod.
 
+            Fixed a crash when opening the Asteroid GUI with a non-GL
+            rendering backend, such as Polydium's Vulkan renderer.
+
             Built from commit `${{ github.sha }}` by GitHub Actions.
           files: release/asteroid-1.21.11-${{ github.run_number }}.jar
           make_latest: true

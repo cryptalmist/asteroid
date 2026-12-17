@@ -34,10 +34,16 @@ public class Scissor {
     }
 
     public void push() {
-        ((IGpuDevice) RenderSystem.getDevice()).meteor$pushScissor(x, getWindowHeight() - y - height, width, height);
+        // Some rendering backends (for example Polydium's Vulkan backend) replace the vanilla GPU
+        // device, so the scissor hook is only available for the GL backend.
+        if (RenderSystem.getDevice() instanceof IGpuDevice device) {
+            device.meteor$pushScissor(x, getWindowHeight() - y - height, width, height);
+        }
     }
 
     public void pop() {
-        ((IGpuDevice) RenderSystem.getDevice()).meteor$popScissor();
+        if (RenderSystem.getDevice() instanceof IGpuDevice device) {
+            device.meteor$popScissor();
+        }
     }
 }
